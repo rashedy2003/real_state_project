@@ -13,7 +13,7 @@ class CrmLead(models.Model):
         ('land', 'Land'),
         ('office', 'Office'),
         ('retail', 'Retail'),
-    ], string='Property Type', required=False) 
+    ], string='Property Type', required=True) 
     phone = fields.Char(required=True)
         
     def toggle_active(self):
