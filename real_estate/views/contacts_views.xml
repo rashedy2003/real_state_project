@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="contact_view_form_inherit" model="ir.ui.view">
+        <field name="name">contact.form.inherit</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='vat']" position="after">
+                <field name="is_tenant"/>
+                <field name="property_type"/>
+            </xpath>
+
+            <!-- make the phone field required -->
+            <xpath expr="//field[@name='phone']" position="attributes">
+                <attribute name="required">1</attribute>
+            </xpath>
+
+            <!-- make the email field read-only -->
+            <xpath expr="//field[@name='email']" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </xpath>
+
+            <!-- change the label of the vat field to Tax -->
+            <xpath expr="//field[@name='vat']" position="attributes">
+                <attribute name="string">Tax</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+
+    <record id="contact_view_search_inherit" model="ir.ui.view">
+        <field name="name">contact.search.inherit</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+
+
+
+
+
+            <!-- filter  -->
+            <xpath expr="//filter[@name='type_company']" position="after">
+                <filter string="Is Tenant" name="filter_is_tenant" domain="[('is_tenant', '=', True)]"/>
+            </xpath>
+
+
+
+
+
+
+        </field>
+    </record>
+
+
+
+
+</odoo>
