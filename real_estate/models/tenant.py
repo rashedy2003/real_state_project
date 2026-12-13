@@ -1,20 +1,30 @@
 from odoo import models, fields, api
-
+from odoo.exceptions import UserError , AccessError
 
 class Tenant(models.Model):
     _name = 'real_estate.tenant'
     _description = 'Real Estate Tenant'
     _order = 'name asc'
 
+    #to Create chatter and in filed write tracking= true in email and mobile
+    _inherit = ['mail.thread', 'mail.activity.mixin']
+
     # === CORE FIELDS ===
     name = fields.Char(string='Tenant Name', required=True, index=True)
-    email = fields.Char(string='Email', required=True, index=True)
+    email = fields.Char(string='Email', index=True , tracking=True)
     phone = fields.Char(string='Phone Number')
-    mobile = fields.Char(string='Mobile Number')
+    mobile = fields.Char(string='Mobile Number' , tracking=True)
     city = fields.Char(string='City')
     date_joined = fields.Date(string='Date Joined', default=fields.Date.today, readonly=True)
     date_of_birth = fields.Date(string='Date of Birth')
     user_id = fields.Many2one('res.users', string='Related User')
+
+    paid_amount = fields.Float(string="paid_amount",compute='_compute_revenue')
+
+    lease_ids = fields.One2many('real_estate.lease', 'tenant_id', string='Leases') 
+
+    ## Add age field
+    age= fields.Integer(string='Age', readonly=True)
     
     property_type = fields.Selection([
         ('apartment', 'Apartment'),
@@ -32,8 +42,64 @@ class Tenant(models.Model):
     # === ACTIONS ===
     def get_tenants(self):
         """Get Tenants"""
+        if not self.env.user.has_group('real_estate.group_property_manager'):
+            raise AccessError("Only Property Managers can mark properties as available.")
         for record in self:
             if record.active:
                 record.write({'notes': f'The Tenants name is : {record.name}'})
             else:
                 record.write({'notes': f'The Tenants name is : {record.name} not active'})
+
+
+
+
+    ## functions calculate age based on date_of_birth, error on empty email
+
+    @api.model
+    def create(self, vals):
+        """calculate age based on date_of_birth, error on empty email"""
+        if not vals.get('email'):
+            raise UserError("Email is required to create a tenant.")
+        if vals.get('date_of_birth'):
+            Today_date = fields.Date.today()
+            date_of_birth = fields.Date.from_string(vals['date_of_birth'])
+            calc_age = (Today_date - date_of_birth).days // 365
+            if calc_age < 18:
+                raise UserError("Tenant must be at least 18 years old.")
+            vals['age'] = calc_age
+        return super(Tenant, self).create(vals)
+
+
+
+    ## functions copy
+
+
+    def copy(self, default=None):
+        self.ensure_one()
+        default = dict(default or {})
+        if self.property_type == 'villa':
+            default['property_type'] = False
+        else:
+            default['notes'] = 'Not Villa'
+        return super().copy(default)
+
+
+
+
+
+
+    @api.depends('lease_ids.state', 'lease_ids.monthly_rent')
+    def _compute_revenue(self):
+        for record in self:
+            active_leases = record.lease_ids.filtered(
+                lambda l: l.state != 'expired' and l.state != 'cancelled'
+            )
+            record.paid_amount = sum(active_leases.mapped('monthly_rent'))
+
+
+
+
+    @api.onchange('property_type')
+    def _onchange_property_type(self):
+        for record in self:
+         record.notes=f'The property type is {record.property_type}'

@@ -12,6 +12,7 @@
                 <field name="bedrooms"/>
                 <field name="available"/>
                 <field name="property_type"/>
+                <field name="agent_id" />
             </tree>
 
     
@@ -65,7 +66,11 @@
                             <field name="available"/>   
                         </group>
                         <group>
-                            <field name="price"/>
+
+                          <!-- groubs= ديه بتخليي الزرار يبان لحد معين -->
+
+                            <field name="price" groups="real_estate.group_property_manager"/>
+                            <field name="agent_id" />
                         </group>
                     </group>
                     <group>

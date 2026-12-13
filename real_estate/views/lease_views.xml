@@ -13,6 +13,10 @@
                 <field name="start_date"/>
                 <field name="end_date"/>
                 <field name="monthly_rent"/>
+                <field name="created_by"/>
+                <field name="duration_months" />
+                <field name="total_price" />
+                <field name="is_active" />
             </tree>
         </field>
     </record>
@@ -27,7 +31,7 @@
     <field name="state" widget="statusbar" statusbar_visible="draft,active,at_risk,expired"/>
     <button name="action_mark_as_draft" string="Mark as Draft" type="object" class="oe_highlight" invisible="state == 'draft'"/> 
        <button name="action_mark_as_active" string="Mark as Active" type="object" class="oe_highlight" invisible="state == 'active'"/>
-    <button name="action_mark_as_risk" string="Mark as At Risk" type="object" class="oe_highlight" invisible="state == 'at_risk'"/>
+    <button name="action_mark_as_risk" string="Mark as At Risk" type="object" class="oe_highlight" invisible="state == 'at_risk'" groups="real_estate.group_property_manager"/>
     <button name="action_mark_as_expired" string="Mark as Expired" type="object" class="oe_highlight" invisible="state == 'expired'"/>
     <button name="get_tenant_in_leases" string="Get Tenant" type="object" class="oe_highlight"/>
         </header>
@@ -42,15 +46,19 @@
                         <group string="Parties">
                             <field name="property_id"/>
                             <field name="tenant_id"/>
+                            <field name="created_by"/>
                         </group>
                         <group string="Period">
                             <field name="start_date"/>
                             <field name="end_date"/>
+                            <field name="duration_months" />
+                            <field name="is_active" />
                         </group>
                     </group>
                     <group string="Payment">
                         <field name="monthly_rent"/>
                         <field name="deposit_paid"/>
+                        <field name="total_price" />
                     </group>
 
 
@@ -90,6 +98,7 @@
             <field name="name"/>
             <field name="property_id"/>
             <field name="tenant_id"/>
+            <field name="created_by"/>
             <field name="start_date"/>
             <field name="end_date"/>
 

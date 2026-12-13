@@ -13,7 +13,7 @@
               sequence="10"/>
 
 
-              <menuitem
+    <menuitem
                 id="menu_tenant"
                 name="Tenants"
                 parent="menu_real_estate_root"
@@ -23,10 +23,11 @@
 
 
 
-         <menuitem id="menu_lease"
+    <menuitem id="menu_lease"
               name="Leases"
               parent="menu_real_estate_root"
               action="action_lease"
+              groups="group_lease"
               sequence="20"/>
 
 

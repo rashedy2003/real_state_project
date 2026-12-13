@@ -16,6 +16,8 @@
                 <field name="date_of_birth"/>
                 <field name="user_id"/>
                 <field name="active"/>
+                <field name="age" />
+                <field name="paid_amount" />
             </tree>
         </field>
     </record>
@@ -49,6 +51,9 @@
                             <field name="property_type"/>
                             <field name="date_joined"/>
                             <field name="date_of_birth"/>
+
+                            <field name="age"/>
+
                             <field name="user_id"/>
                              <field name="active" widget="boolean_toggle"/>
                         </group>
@@ -59,6 +64,27 @@
                         </page>
                     </notebook>
                 </sheet>
+
+
+
+
+
+
+                        <!-- Create chatter -->
+                   <div 
+                     class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                   </div>
+
+
+
+
+
+
+
+
             </form>
         </field>
     </record>
