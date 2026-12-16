@@ -18,7 +18,7 @@ Long description of module's purpose
     'version': '0.1',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'crm' , 'mail' , 'website'],
+    'depends': ['base', 'crm' , 'mail' , 'website' , 'portal'],
 
     # always loaded
     'data': [
@@ -38,7 +38,8 @@ Long description of module's purpose
     'views/MaintenanceRequest.xml',
     'views/property_templates.xml',
     'views/tenant_templates.xml',
-    'data/website_menu_data.xml',    
+    'data/website_menu_data.xml',   
+    'views/portal_templates.xml',
     "data/data.xml",
     'views/menu.xml',
   ],

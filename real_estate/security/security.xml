@@ -84,4 +84,10 @@
         <field name="groups" eval="[(4, ref('group_lease_manager'))]"/>
     </record>
 
+
+
+
+
+
+
 </odoo>
