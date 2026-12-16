@@ -35,6 +35,18 @@
                     </header>
 
                 <sheet>
+
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_leases"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-file-text-o"
+                            invisible="count_number_lease == 0">
+                            <field name="count_number_lease" widget="statinfo" string="Leases"/>
+                        </button>
+                    </div>
+
+
                     <div class="oe_title">
                         <h1>
                             <field name="name" placeholder="Tenant Name"/>
@@ -62,10 +74,20 @@
                         <page string="Notes">
                             <field name="notes"/>
                         </page>
+                        <page string="Leases">
+                        <field name="lease_ids">
+                        <tree create="false" delete="false">
+                            <field name="name"/>
+                            <field name="tenant_id"/>
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                        </tree>
+                        </field>
+                    </page>
                     </notebook>
                 </sheet>
 
-
+                
 
 
 
@@ -128,7 +150,6 @@
 
 
 
-***************************************
     <!-- Tenant Kanban View -->
     <record id="view_tenant_kanban" model="ir.ui.view">
         <field name="name">real_estate.tenant.kanban</field>

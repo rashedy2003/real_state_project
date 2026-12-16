@@ -14,10 +14,6 @@
                 <field name="property_type"/>
                 <field name="agent_id" />
             </tree>
-
-    
-
-
         </field>
     </record>
 
@@ -33,9 +29,7 @@
         </field>
     </record>
 
-
-
-  <!-- Property Form View -->
+    <!-- Property Form View -->
     <record id="view_property_form" model="ir.ui.view">
         <field name="name">real_estate.property.form</field>
         <field name="model">real_estate.property</field>
@@ -44,31 +38,38 @@
                 <header>
                     <button name="mark_as_available" string="Mark as Available" type="object" invisible="available" class="oe_highlight"/>
 
-                <button name="mark_as_unavailable" string="Mark as Unavailable" type="object" invisible="not available"/>
+                    <button name="mark_as_unavailable" string="Mark as Unavailable" type="object" invisible="not available"/>
 
-
-                <button name="get_available_properties" string="Get Available Properties" type="object" invisible="not available"/>
-
+                    <button name="get_available_properties" string="Get Available Properties" type="object" invisible="not available"/>
                 </header>
 
-            
-
                 <sheet>
+
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_leases"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-file-text-o"
+                            invisible="count_number_lease == 0">
+                            <field name="count_number_lease" widget="statinfo" string="Leases"/>
+                        </button>
+                    </div>
+
+                    <field name="image_1920" widget="image" class="oe_avatar"/>
                     <div class="oe_title">
                         <h1>
                             <field name="name" placeholder="Property Name"/>
                         </h1>
                     </div>
+
                     <group string="Property Details">
                         <group>
-                          <field name="property_type"/>
+                            <field name="property_type"/>
                             <field name="description"/>
-                            <field name="available"/>   
+                            <field name="available"/>
                         </group>
                         <group>
-
-                          <!-- groubs= ديه بتخليي الزرار يبان لحد معين -->
-
+                            <!-- groups= ديه بتخليي الحقل يبان لحد معين -->
                             <field name="price" groups="real_estate.group_property_manager"/>
                             <field name="agent_id" />
                         </group>
@@ -78,9 +79,20 @@
                             <field name="bedrooms"/>
                         </group>
                     </group>
+
                     <notebook>
                         <page string="Description">
                             <field name="description"/>
+                        </page>
+                        <page string="Leases">
+                            <field name="lease_ids">
+                                <tree create="false" delete="false">
+                                    <field name="name"/>
+                                    <field name="tenant_id"/>
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                </tree>
+                            </field>
                         </page>
                     </notebook>
                 </sheet>
@@ -88,37 +100,26 @@
         </field>
     </record>
 
+    <!-- Property Search View -->
+    <record id="view_property_search" model="ir.ui.view">
+        <field name="name">real_estate.property.search</field>
+        <field name="model">real_estate.property</field>
+        <field name="arch" type="xml">
+            <search string="Search Properties">
+                <field name="name"/>
+                <field name="price"/>
+                <field name="bedrooms"/>
+                <separator/>
+                <filter string="Available" name="available" domain="[('available', '=', True)]"/>
+                <filter string="Not Available" name="not_available" domain="[('available', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Type" name="group_by_type" context="{'group_by': 'property_type'}"/>
+                    <filter string="Availability" name="group_by_availability" context="{'group_by': 'available'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
 
-
-
-
-
-<record id="view_property_search" model="ir.ui.view">
-    <field name="name">real_estate.property.search</field>
-    <field name="model">real_estate.property</field>
-    <field name="arch" type="xml">
-        <search string="Search Properties">
-            <field name="name"/>
-            <field name="price"/>
-            <field name="bedrooms"/>
-            <separator/>
-            <filter string="Available" name="available" domain="[('available', '=', True)]"/>
-            <filter string="Not Available" name="not_available" domain="[('available', '=', False)]"/>
-            <group expand="0" string="Group By">
-                <filter string="Type" name="group_by_type" context="{'group_by': 'property_type'}"/>
-                <filter string="Availability" name="group_by_availability" context="{'group_by': 'available'}"/>
-            </group>
-        </search>
-    </field>
-</record>
-
-
-
-
-
-
-
-***************************************
     <!-- Property Kanban View -->
     <record id="view_property_kanban" model="ir.ui.view">
         <field name="name">real_estate.property.kanban</field>
@@ -128,7 +129,7 @@
                 <field name="name"/>
                 <field name="description"/>
                 <field name="price"/>
-                <filed name="bedrooms"/>
+                <field name="bedrooms"/>
                 <field name="available"/>
                 <field name="property_type"/>
                 <templates>
@@ -151,19 +152,5 @@
             </kanban>
         </field>
     </record>
-
-
-
-
-*******************
-
-
-
-
-
-
-
-
-
 
 </odoo>

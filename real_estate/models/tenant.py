@@ -23,6 +23,9 @@ class Tenant(models.Model):
 
     lease_ids = fields.One2many('real_estate.lease', 'tenant_id', string='Leases') 
 
+    count_number_lease = fields.Integer(string='Leases', compute='_compute_lease_count')   
+
+
     ## Add age field
     age= fields.Integer(string='Age', readonly=True)
     
@@ -103,3 +106,34 @@ class Tenant(models.Model):
     def _onchange_property_type(self):
         for record in self:
          record.notes=f'The property type is {record.property_type}'
+
+
+
+
+
+
+
+    @api.depends('lease_ids')
+    def _compute_lease_count(self):
+        for record in self:
+            record.count_number_lease = len(record.lease_ids)
+
+
+    
+    def action_view_leases(self):
+        self.ensure_one()
+        total_lease = self.lease_ids
+        action = self.env['ir.actions.actions']._for_xml_id('real_estate.action_lease')
+        if len(total_lease) >1:
+            action['domain'] = [('id','in',total_lease.ids)]
+        elif len(total_lease) == 1:
+            form_view = [(self.env.ref('real_estate.lease_form_view').id, 'form')]
+            if 'views' in action:
+                action['views'] = form_view + [(state,view) for state,view in action['views']if view != 'form']
+            else:
+                action['views'] = form_view
+            action['res_id'] = total_lease.id
+        else:
+            action = {'type': 'ir.actions.act_window_close'}
+        return action
+

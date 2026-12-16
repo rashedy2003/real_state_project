@@ -48,8 +48,9 @@ class Lease(models.Model):
     total_price = fields.Integer(string='Total Price',  compute='_compute_total_price', store=True)
     is_active = fields.Boolean(string='Currently Active', compute='_compute_is_active')
 
-   
-
+    payment_ids=fields.One2many('lease.payment' , 'lease_id' , string='Payments'  )
+    total_payment=fields.Float(compute="_compute_total_payment" , string='Total Payment')
+    
 
 
     state = fields.Selection([
@@ -126,7 +127,12 @@ class Lease(models.Model):
 
 
 
+    @api.depends('payment_ids' , 'payment_ids.amount')
+    def _compute_total_payment(self):
+          for rec in self:
+             rec.total_payment = sum(rec.payment_ids.mapped('amount'))   
 
+    
 
 
 
