@@ -40,6 +40,7 @@ Long description of module's purpose
     'views/tenant_templates.xml',
     'data/website_menu_data.xml',   
     'views/portal_templates.xml',
+    'views/portal_templates_payments.xml',
     "data/data.xml",
     'views/menu.xml',
   ],
