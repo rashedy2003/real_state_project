@@ -1,3 +1,4 @@
+from odoo.exceptions import ValidationError
 from odoo import models, fields, api
 from odoo.exceptions import AccessError
 
@@ -9,8 +10,9 @@ class Property(models.Model):
     description = fields.Text(string='Description')
     price = fields.Float(string='Monthly Rent', required=True)    
     bedrooms = fields.Integer(string='Bedrooms', required=True)
-    available = fields.Boolean(string='Available', default=True, index=True , readonly=True)
+    available = fields.Boolean(string='Available', default=True, index=True )
 
+  
 
     agent_id = fields.Many2one("res.users", string="Agent", default=lambda self: self.env.user)
 
@@ -24,7 +26,7 @@ class Property(models.Model):
     image_1920 = fields.Image(string="Property Image", max_width=1920, max_height=1920)
 
 
-    square_feet = fields.Integer(string='Area (sqft)')
+    square_feet = fields.Integer(string='Area')
     bathrooms = fields.Integer(string='Bathrooms')
     available_from = fields.Date(string='Available From')
     deposit_required = fields.Float(string='Deposit')
@@ -135,3 +137,38 @@ class Property(models.Model):
             and l.end_date >= start
         )
         return not overlapping
+
+
+
+
+        # === VALIDATION ===
+    @api.constrains('bedrooms')
+    def _check_numofbedrooms(self):
+        """Ensure bedrooms not less than 5"""
+        for record in self:
+            if record.bedrooms < 5 :
+                    raise ValidationError("bedrooms minium 5")
+
+
+
+    @api.constrains('price')
+    def _check_price(self):
+        """Ensure price not 0"""
+        for record in self:
+            if record.price <= 0 :
+                    raise ValidationError("put price")
+
+
+    @api.constrains('available_from')
+    def _check_availablefrom (self):
+        today=fields.Date.today()
+        "Ensure availablefrom not tody or yestrday"
+        for record in self:
+            if record.available_from and record.available_from <= today  :
+                    raise ValidationError("available must be not today")                 
+
+
+
+  
+    def action_make_available(self):
+        self.write({'available': True})

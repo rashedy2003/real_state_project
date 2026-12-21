@@ -58,6 +58,7 @@
                             <field name="phone"/>
                             <field name="mobile"/>
                             <field name="city"/>
+                            <field name="preferd_payment_method_id" />
                         </group>
                         <group>
                             <field name="property_type"/>

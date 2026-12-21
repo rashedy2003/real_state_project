@@ -8,10 +8,16 @@
              <tree string="Properties" decoration-info="property_type == 'apartment'" decoration-danger="property_type == 'villa'">
                 <field name="name"/>
                 <field name="description"/>
+                <field name="property_type"/>
                 <field name="price"/>
                 <field name="bedrooms"/>
+                <field name="bathrooms"/>
+                <field name="square_feet"/>
+                <field name="deposit_required"/>
+                <field name="available_from"/>
                 <field name="available"/>
-                <field name="property_type"/>
+                <field name="monthly_revenue"/>
+                <field name="count_number_lease"/>
                 <field name="agent_id" />
             </tree>
         </field>
@@ -67,16 +73,23 @@
                             <field name="property_type"/>
                             <field name="description"/>
                             <field name="available"/>
+                            <field name="available_from"/>
                         </group>
                         <group>
                             <!-- groups= ديه بتخليي الحقل يبان لحد معين -->
                             <field name="price" groups="real_estate.group_property_manager"/>
+                            <field name="deposit_required"/>
+                            <field name="monthly_revenue"/>
                             <field name="agent_id" />
                         </group>
                     </group>
-                    <group>
+                    <group string="Specifications">
                         <group>
                             <field name="bedrooms"/>
+                            <field name="bathrooms"/>
+                        </group>
+                        <group>
+                            <field name="square_feet"/>
                         </group>
                     </group>
 
@@ -107,14 +120,23 @@
         <field name="arch" type="xml">
             <search string="Search Properties">
                 <field name="name"/>
+                <field name="description"/>
+                <field name="property_type"/>
+                <field name="agent_id"/>
                 <field name="price"/>
                 <field name="bedrooms"/>
+                <field name="bathrooms"/>
+                <field name="square_feet"/>
+                <field name="deposit_required"/>
+                <field name="available_from"/>
                 <separator/>
                 <filter string="Available" name="available" domain="[('available', '=', True)]"/>
                 <filter string="Not Available" name="not_available" domain="[('available', '=', False)]"/>
                 <group expand="0" string="Group By">
                     <filter string="Type" name="group_by_type" context="{'group_by': 'property_type'}"/>
                     <filter string="Availability" name="group_by_availability" context="{'group_by': 'available'}"/>
+                    <filter string="Agent" name="group_by_agent" context="{'group_by': 'agent_id'}"/>
+                    <filter string="Available From" name="group_by_available_from" context="{'group_by': 'available_from'}"/>
                 </group>
             </search>
         </field>
@@ -152,5 +174,28 @@
             </kanban>
         </field>
     </record>
+
+
+
+
+
+
+
+    <!-- Bulk Assign Action (Action Menu) -->
+
+
+
+    <record id="action_property_make_available" model="ir.actions.server">
+        <field name="name">Make Available</field>
+        <field name="model_id" ref="model_real_estate_property"/>
+        <field name="binding_model_id" ref="model_real_estate_property"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_make_available()</field>
+    </record>
+
+
+
+
 
 </odoo>

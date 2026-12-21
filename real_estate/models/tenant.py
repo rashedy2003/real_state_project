@@ -1,5 +1,6 @@
 from odoo import models, fields, api
 from odoo.exceptions import UserError , AccessError
+from odoo.exceptions import ValidationError
 
 class Tenant(models.Model):
     _name = 'real_estate.tenant'
@@ -16,14 +17,19 @@ class Tenant(models.Model):
     mobile = fields.Char(string='Mobile Number' , tracking=True)
     city = fields.Char(string='City')
     date_joined = fields.Date(string='Date Joined', default=fields.Date.today, readonly=True)
-    date_of_birth = fields.Date(string='Date of Birth')
+    date_of_birth = fields.Date(string='Date of Birth', required=True)
     user_id = fields.Many2one('res.users', string='Related User' , index=True)
 
     paid_amount = fields.Float(string="paid_amount",compute='_compute_revenue')
 
     lease_ids = fields.One2many('real_estate.lease', 'tenant_id', string='Leases') 
 
-    count_number_lease = fields.Integer(string='Leases', compute='_compute_lease_count')   
+    count_number_lease = fields.Integer(string='Leases', compute='_compute_lease_count') 
+
+
+    preferd_payment_method_id = fields.Many2one('real_estate.payment.method', string='Payment Method', tracking=True)
+
+
 
 
     ## Add age field
@@ -136,4 +142,22 @@ class Tenant(models.Model):
         else:
             action = {'type': 'ir.actions.act_window_close'}
         return action
+
+    _sql_constraints = [
+        ('email_unique', 'UNIQUE(email)', 'Email must be unique! This email is already registered.'),
+    ]
+        
+
+
+        # === VALIDATION ===
+    @api.constrains('phone', 'mobile')
+    def _check_dates(self):
+        """Ensure phone and mobile not match """
+        for record in self:
+            if record.phone and record.mobile:
+                if record.phone == record.mobile:
+                    raise ValidationError("you should use diffrent mobile number and phone number")
+
+
+
 

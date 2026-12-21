@@ -156,14 +156,31 @@ class RealEstatePortal(CustomerPortal):
             payment_count = request.env['lease.payment'].sudo().search_count([
                 ('lease_id.tenant_id', '=', tenant.id)
             ])
+
+        maintenance_count = request.env['maintenance.request'].sudo().search_count([
+            ('assigned_to', '=', request.env.user.id)
+        ])
+
         values.update({
             'lease_count': lease_count,
             'tenant': tenant,
             'payment_count': payment_count,
-
+            'maintenance_count': maintenance_count,
         })
         return values
 
+    @http.route(['/my/maintenance'], type='http', auth='user', website=True)
+    def portal_my_maintenance(self, **kw):
+        values = self._prepare_portal_layout_values()
+        maintenance_requests = request.env['maintenance.request'].sudo().search([
+            ('assigned_to', '=', request.env.user.id)
+        ], order='id desc')
+        values.update({
+            'maintenance_requests': maintenance_requests,
+        })
+        return request.render('real_estate.portal_my_maintenance', values)
+
+    
 
     @http.route(['/my/leases', '/my/leases/page/<int:page>'], type='http', auth='user', website=True)
     def portal_my_leases(self, page=1, **kw):
@@ -185,18 +202,18 @@ class RealEstatePortal(CustomerPortal):
 
     @http.route(['/my/payments', '/my/payments/page/<int:page>'], type='http', auth='user', website=True)
     def portal_my_payments(self, page=1, **kw):
-           values = self._prepare_portal_layout_values()
-           tenant = values.get('tenant')
-           if not tenant:
-               values.update({
-                   'payments': request.env['lease.payment'].sudo().browse(),
-               })
-               return request.render('real_estate.portal_my_payments', values)
-   
-           payments = request.env['lease.payment'].sudo().search([
+        values = self._prepare_portal_layout_values()
+        tenant = values.get('tenant')
+        if not tenant:
+            values.update({
+                'payments': request.env['lease.payment'].sudo().browse(),
+            })
+            return request.render('real_estate.portal_my_payments', values)
+
+        payments = request.env['lease.payment'].sudo().search([
             ('lease_id.tenant_id', '=', tenant.id)
-            ], order='id desc') 
-           values.update({
-               'payments': payments,
-           })
-           return request.render('real_estate.portal_my_payments', values)
+        ], order='id desc')
+        values.update({
+            'payments': payments,
+        })
+        return request.render('real_estate.portal_my_payments', values)

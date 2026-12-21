@@ -1,4 +1,4 @@
-from odoo.exceptions import UserError , AccessError , ValidationError
+from odoo.exceptions import UserError, AccessError, ValidationError
 
 from odoo import models, fields, api
 
@@ -9,7 +9,13 @@ class MaintenanceRequest(models.Model):
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
     name = fields.Char(string='Title')
-    lease_id = fields.Many2one('real_estate.lease', domain="[('state', 'not in', ['draft', 'cancelled', 'expired'])]", string='Lease', required=True) 
+    lease_id = fields.Many2one(
+        'real_estate.lease',
+        domain="[('state', 'not in', ['draft', 'cancelled', 'expired'])]",
+        string='Lease',
+        required=True,
+        ondelete='cascade',
+    )
     property_id = fields.Many2one(related='lease_id.property_id', store=True)
     tenant_id = fields.Many2one(related='lease_id.tenant_id', store=True)
 
@@ -48,7 +54,7 @@ class MaintenanceRequest(models.Model):
     @api.depends('actual_cost')
     def _compute_total_cost(self):
         for record in self:
-         record.total_cost = record.actual_cost * 1.3
+            record.total_cost = record.actual_cost * 1.3
 
     @api.onchange('scheduled_date')
     def _onchange_scheduled_date(self):
@@ -60,5 +66,3 @@ class MaintenanceRequest(models.Model):
                     'message': 'Scheduled date must be after today.',
                 }
             }
-
-
