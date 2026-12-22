@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_lease_summary" model="ir.actions.report">
+        <field name="name">Lease Summary</field>
+        <field name="model">real_estate.lease</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">real_estate.report_lease_summary</field>
+        <field name="report_file">real_estate.report_lease_summary</field>
+        <field name="binding_model_id" ref="model_real_estate_lease"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Lease Summary - %s' % (object.name)</field>
+    </record>
+
+    <template id="report_lease_summary">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="lease">
+                <t t-call="web.external_layout">
+                    <div class="page">
+
+                        <h2>Lease Summary</h2>
+                        <p>Date: <span t-esc="report_date" t-options="{'widget': 'date'}"/></p>
+
+                        <p>Reference: <span t-field="lease.name"/></p>
+                        <p>Property: <span t-field="lease.property_id"/></p>
+                        <p>Tenant: <span t-field="lease.tenant_id"/></p>
+                        <p>Start Date: <span t-field="lease.start_date"/></p>
+                        <p>End Date: <span t-field="lease.end_date"/></p>
+                        <p>Monthly Rent: <span t-field="lease.monthly_rent"/></p>
+                        <p>Status: <span t-field="lease.state"/></p>
+
+                        <h3>Payments</h3>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Due Date</th>
+                                    <th>Payment Date</th>
+                                    <th>Payment Method</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="lease.payment_ids" t-as="payment">
+                                    <td><span t-field="payment.name"/></td>
+                                    <td><span t-field="payment.due_date"/></td>
+                                    <td><span t-field="payment.payment_date"/></td>
+                                    <td><span t-field="payment.payment_method_id"/></td>
+                                    <td><span t-field="payment.amount"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p><strong>Total Payment: <span t-field="lease.total_payment"/></strong></p>
+
+                        <h3>Maintenance Requests</h3>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Issue Type</th>
+                                    <th>Status</th>
+                                    <th>Total Cost</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="lease_maintenance[lease.id]" t-as="request">
+                                    <td><span t-field="request.name"/></td>
+                                    <td><span t-field="request.issue_type"/></td>
+                                    <td><span t-field="request.state"/></td>
+                                    <td><span t-field="request.total_cost"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p><strong>Total Maintenance Cost: <span t-field="lease.total_maintenance_cost"/></strong></p>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

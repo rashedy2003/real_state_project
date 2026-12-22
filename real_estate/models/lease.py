@@ -50,6 +50,8 @@ class Lease(models.Model):
 
     payment_ids=fields.One2many('lease.payment' , 'lease_id' , string='Payments'  )
     total_payment=fields.Float(compute="_compute_total_payment" , string='Total Payment')
+
+    currency_id = fields.Many2one('res.currency', string='Currency', default=lambda self: self.env.company.currency_id)
     
 
 
@@ -62,6 +64,20 @@ class Lease(models.Model):
     ], string='Status', default='draft', required=True)
 
 
+
+
+    maintenance_ids = fields.One2many('maintenance.request', 'lease_id', string='Maintenance Requests')
+    total_maintenance_cost = fields.Float(
+    string='Total Maintenance Cost',
+    compute='_compute_total_maintenance_cost',
+    store=True,)
+
+
+
+    @api.depends('maintenance_ids.total_cost')
+    def _compute_total_maintenance_cost(self):
+        for record in self:
+            record.total_maintenance_cost = sum(record.maintenance_ids.mapped('total_cost'))
 
 
     @api.model
@@ -165,4 +181,19 @@ class Lease(models.Model):
 
     def get_tenant_in_leases(self):
                       for record in self:
-                          record.write({'notes': record.tenant_id.name})                                 
+                          record.write({'notes': record.tenant_id.name})   
+
+
+
+    def _cron_auto_expire_leases(self):
+        """Scheduled action - expire leases whose end date has passed"""
+        today = fields.Date.today()
+        expired_leases = self.search([
+            ('end_date', '<', today),
+        ])
+        for lease in expired_leases:
+            lease.write({'state': 'expired'})                                                    
+
+
+    def action_print_lease_report(self):
+     return self.env.ref('real_estate.action_report_lease_summary').report_action(self)        

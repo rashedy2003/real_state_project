@@ -81,4 +81,21 @@
         </field>
     </record>
 
+
+
+
+
+    <record id="ir_cron_send_maintenance_requests_email" model="ir.cron">
+        <field name="name">Maintenance: Send Tomorrow Requests Email</field>
+        <field name="model_id" ref="model_maintenance_request"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_send_maintenance_requests_email()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 08:00:00')"/>
+        <field name="doall" eval="False"/>
+        <field name="active" eval="True"/>
+    </record>
+
 </odoo>

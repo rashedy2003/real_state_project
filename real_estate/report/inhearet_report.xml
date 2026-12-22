@@ -1,0 +1,16 @@
+<odoo>
+    <template id="inherit_report_invoice_document"
+              inherit_id="account.report_invoice_document">
+
+        <xpath expr="//div[@name='origin']" position="after">
+            <div t-attf-class="#{'col-auto col-3 mw-100' if report_type != 'html' else 'col'} mb-2"
+                 name="customer_name">
+
+                <strong>Customer Name:</strong><br/>
+                <span t-field="o.partner_id.name"/>
+
+            </div>
+        </xpath>
+
+    </template>
+</odoo>

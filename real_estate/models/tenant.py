@@ -26,10 +26,7 @@ class Tenant(models.Model):
 
     count_number_lease = fields.Integer(string='Leases', compute='_compute_lease_count') 
 
-
     preferd_payment_method_id = fields.Many2one('real_estate.payment.method', string='Payment Method', tracking=True)
-
-
 
 
     ## Add age field
@@ -160,4 +157,6 @@ class Tenant(models.Model):
 
 
 
-
+    def action_print_tenant_summary(self):
+        self.ensure_one()
+        return self.env.ref('real_estate.action_report_tenant').report_action(self)
