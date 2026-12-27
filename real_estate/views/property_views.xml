@@ -19,6 +19,8 @@
                 <field name="monthly_revenue"/>
                 <field name="count_number_lease"/>
                 <field name="agent_id" />
+                <field name="creat_by_api" />
+
             </tree>
         </field>
     </record>
@@ -50,6 +52,9 @@
 
 
                     <button name="action_print_property_summary" string="Print PDF Report" type="object" class="btn-primary"/>
+
+                    <button name="action_export_excel" string="Download Excel Report" type="object" class="btn-primary"/>
+
                 </header>
 
                 <sheet>
@@ -84,6 +89,7 @@
                             <field name="deposit_required"/>
                             <field name="monthly_revenue"/>
                             <field name="agent_id" />
+                            <field name="creat_by_api" />
                         </group>
                     </group>
                     <group string="Specifications">
@@ -132,6 +138,7 @@
                 <field name="square_feet"/>
                 <field name="deposit_required"/>
                 <field name="available_from"/>
+                <field name="creat_by_api" />
                 <separator/>
                 <filter string="Available" name="available" domain="[('available', '=', True)]"/>
                 <filter string="Not Available" name="not_available" domain="[('available', '=', False)]"/>
@@ -140,6 +147,7 @@
                     <filter string="Availability" name="group_by_availability" context="{'group_by': 'available'}"/>
                     <filter string="Agent" name="group_by_agent" context="{'group_by': 'agent_id'}"/>
                     <filter string="Available From" name="group_by_available_from" context="{'group_by': 'available_from'}"/>
+                    <filter string="Type" name="group_by_type" context="{'group_by': 'creat_by_api'}"/>
                 </group>
             </search>
         </field>

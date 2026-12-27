@@ -19,6 +19,7 @@ class Tenant(models.Model):
     date_joined = fields.Date(string='Date Joined', default=fields.Date.today, readonly=True)
     date_of_birth = fields.Date(string='Date of Birth', required=True)
     user_id = fields.Many2one('res.users', string='Related User' , index=True)
+    creat_by_api = fields.Boolean(readonly=True)
 
     paid_amount = fields.Float(string="paid_amount",compute='_compute_revenue')
 
@@ -28,6 +29,7 @@ class Tenant(models.Model):
 
     preferd_payment_method_id = fields.Many2one('real_estate.payment.method', string='Payment Method', tracking=True)
 
+    external_id = fields.Char(string='External ID', copy=False, index=True)
 
     ## Add age field
     age= fields.Integer(string='Age', readonly=True)
@@ -160,3 +162,15 @@ class Tenant(models.Model):
     def action_print_tenant_summary(self):
         self.ensure_one()
         return self.env.ref('real_estate.action_report_tenant').report_action(self)
+
+
+
+
+        
+    def action_export_excel(self):
+        return {
+            'type': 'ir.actions.act_url',
+            'url': f'/real_estate/tenant/excel_export/{self.id}',
+            'target': 'self',
+        }
+

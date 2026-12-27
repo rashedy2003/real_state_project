@@ -12,3 +12,4 @@ access_maintenance_request_wizard,maintenance.request.wizard,model_maintenance_r
 access_lease_payment_wizard,lease.payment.wizard,model_lease_payment_wizard,,1,1,1,1
 access_maintenance_bulk_assign_wizard,maintenance.bulk.assign.wizard,model_maintenance_bulk_assign_wizard,,1,1,1,1
 access_lease_bulk_wizard,lease.bulk.wizard,model_lease_bulk_wizard,,1,1,1,1
+access_lease_report_wizard,lease.report.wizard,model_lease_report_wizard,base.group_user,1,1,1,1

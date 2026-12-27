@@ -30,7 +30,8 @@ class Property(models.Model):
     bathrooms = fields.Integer(string='Bathrooms')
     available_from = fields.Date(string='Available From')
     deposit_required = fields.Float(string='Deposit')
-
+    external_id = fields.Char(string='External ID', copy=False, index=True)
+    creat_by_api = fields.Boolean(readonly=True)
     property_type = fields.Selection([
         ('apartment', 'Apartment'),
         ('house', 'House'),
@@ -169,3 +170,15 @@ class Property(models.Model):
         for record in self:
             if record.available_from and record.available_from <= today:
                 raise ValidationError("available must be not today")
+
+
+
+    
+    def action_export_excel(self):
+        return {
+            'type': 'ir.actions.act_url',
+            'url': f'/real_estate/property/excel_export/{self.id}',
+            'target': 'self',
+        }
+
+

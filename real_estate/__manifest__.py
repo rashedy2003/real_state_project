@@ -53,6 +53,7 @@ Long description of module's purpose
     'data/lease_automation.xml',
     'data/mail_template_data.xml',
     'views/menu.xml',
+    'wizard/lease_report_wizard.xml',
   ],
     # only loaded in demonstration mode
     'demo': [

@@ -5,8 +5,9 @@ import json
 import hmac
 from functools import wraps
 from . import api
-
+TOKEN = 'd4a5c70c4daaf2bcc5fecd0f88c208b7f63bdb96'    
 class RealEstateAPI(http.Controller):
+
 
  @http.route('/api/properties/<int:property_id>', type='http', auth='public', methods=['GET'], csrf=False)
     # @validate_token
@@ -157,4 +158,64 @@ class RealEstateAPI(http.Controller):
             return request.make_response(
                 json.dumps({'status': 'error', 'message': str(e)}),
                 headers={'Content-Type': 'application/json'}
-            )
+            )       
+
+
+ @http.route('/api/tenants/<int:tenant_id>/leases', type='http', auth='none', methods=['GET'], csrf=False)
+ def list_tenant_leases(self, tenant_id):
+        authorization_token = request.httprequest.headers.get('Authorization', '')
+        print(authorization_token)
+        if authorization_token != f'Bearer {TOKEN}':
+            return request.make_json_response({'status': 'error', 'message': 'Unauthorized'}, status=401)
+
+        tenant = request.env['real_estate.tenant'].sudo().browse(tenant_id).exists()
+        if not tenant:
+            return request.make_json_response({
+                'status': 'error',
+                'message': 'Tenant not found'},
+                status=404)
+
+        leases = request.env['real_estate.lease'].sudo().search([('tenant_id', '=', tenant_id)])
+        return request.make_json_response({
+            'status': 'success',
+            'data': [{
+                'id': lease.id,
+                'name': lease.name,
+                'property': lease.property_id.name,
+                'start_date': fields.Date.to_string(lease.start_date),
+                'end_date': fields.Date.to_string(lease.end_date),
+                'monthly_rent': lease.monthly_rent,
+                'state': lease.state,
+            } for lease in leases],
+        })
+
+
+ @http.route('/api/searchlease', type='http', auth='none', methods=['GET'], csrf=False)
+ def search_lease(self):
+        """
+        GET http://localhost:8017/api/searchlease
+        """
+        authorization_token = request.httprequest.headers.get('Authorization', '')
+        if authorization_token != f'Bearer {TOKEN}':
+            return request.make_json_response({'status': 'error', 'message': 'Unauthorized'}, status=401)
+
+        try:
+            body = request.get_json_data()
+            date_from = body.get('start')
+            date_to = body.get('end')
+            if not date_from or not date_to:
+                return request.make_json_response({'status': 'error', 'message': 'start and end are required'}, status=400)
+            leases = request.env['real_estate.lease'].sudo().search([
+                ('start_date', '>=', date_from),
+                ('start_date', '<=', date_to),
+            ])
+            return request.make_json_response({
+                'status': 'success',
+                'data': [{
+                    'id': lease.id,
+                    'start_date': (lease.start_date),
+                    'end_date': (lease.end_date),
+                } for lease in leases],
+            })
+        except Exception as e:
+            return request.make_json_response({'status': 'error', 'message': str(e)}, status=400)
