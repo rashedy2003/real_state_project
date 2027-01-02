@@ -192,12 +192,19 @@ class RealEstateAPI(http.Controller):
 
  @http.route('/api/searchlease', type='http', auth='none', methods=['GET'], csrf=False)
  def search_lease(self):
+
         """
         GET http://localhost:8017/api/searchlease
         """
-        authorization_token = request.httprequest.headers.get('Authorization', '')
-        if authorization_token != f'Bearer {TOKEN}':
+        ###################################### Task ############################
+
+        key = request.httprequest.headers.get('Authorization', '').replace('Bearer ', '')
+        uid = key and request.env['res.users.apikeys']._check_credentials(scope='rpc', key=key)
+        if not uid:
             return request.make_json_response({'status': 'error', 'message': 'Unauthorized'}, status=401)
+        request.update_env(user=uid)
+        user = request.env['res.users'].sudo().browse(uid)
+
 
         try:
             body = request.get_json_data()
@@ -205,7 +212,7 @@ class RealEstateAPI(http.Controller):
             date_to = body.get('end')
             if not date_from or not date_to:
                 return request.make_json_response({'status': 'error', 'message': 'start and end are required'}, status=400)
-            leases = request.env['real_estate.lease'].sudo().search([
+            leases = request.env['real_estate.lease'].search([
                 ('start_date', '>=', date_from),
                 ('start_date', '<=', date_to),
             ])
@@ -213,9 +220,44 @@ class RealEstateAPI(http.Controller):
                 'status': 'success',
                 'data': [{
                     'id': lease.id,
+                    'user': user.name,
                     'start_date': (lease.start_date),
                     'end_date': (lease.end_date),
                 } for lease in leases],
             })
         except Exception as e:
             return request.make_json_response({'status': 'error', 'message': str(e)}, status=400)
+
+
+
+
+
+       #@http.route('/api/searchlease', type='http', auth='none', methods=['GET'], csrf=False)
+ #def search_lease(self):
+       # """
+       # GET http://localhost:8017/api/searchlease
+      #  """
+      #  authorization_token = request.httprequest.headers.get('Authorization', '')
+      #  if authorization_token != f'Bearer {TOKEN}':
+          #  return request.make_json_response({'status': 'error', 'message': 'Unauthorized'}, status=401)
+#
+      #  try:
+       #     body = request.get_json_data()
+         #   date_from = body.get('start')
+         #   date_to = body.get('end')
+         #   if not date_from or not date_to:
+          #      return request.make_json_response({'status': 'error', 'message': 'start and end are required'}, status=400)
+          #  leases = request.env['real_estate.lease'].sudo().search([
+           #     ('start_date', '>=', date_from),
+           #     ('start_date', '<=', date_to),
+          #  ])
+          #  return request.make_json_response({
+           #     'status': 'success',
+            #    'data': [{
+              #      'id': lease.id,
+               #     'start_date': (lease.start_date),
+               #     'end_date': (lease.end_date),
+              #  } for lease in leases],
+           # })
+       # except Exception as e:
+          #  return request.make_json_response({'status': 'error', 'message': str(e)}, status=400)      
